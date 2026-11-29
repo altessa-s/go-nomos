@@ -7,8 +7,8 @@ toolchain go1.27.4
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/MakeNowJust/heredoc v1.0.0
-	github.com/altessa-s/go-atlas-core v0.3.5
-	github.com/altessa-s/ozzo-rules v1.17.0
+	github.com/altessa-s/go-atlas-core v0.5.0
+	github.com/altessa-s/ozzo-rules v1.20.0
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -23,7 +23,7 @@ require (
 	github.com/nyaruka/phonenumbers v1.8.1 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
