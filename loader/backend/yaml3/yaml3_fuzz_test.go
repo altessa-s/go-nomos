@@ -91,6 +91,7 @@ func FuzzPreprocessNeverReadsOutsideTheRoot(f *testing.F) {
 // re-encoding says something about the library's number typing rather than
 // about this package.
 func FuzzDecodeIsDeterministic(f *testing.F) {
+	f.Add([]byte("? <<\r? ?"))
 	f.Add([]byte("key: value"))
 	f.Add([]byte(""))
 	f.Add([]byte("a: [1, 2, 3]"))
