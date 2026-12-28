@@ -122,3 +122,22 @@ func TestCheckDocument_SaturatesCounts(t *testing.T) {
 
 	require.ErrorContains(t, (&yaml3.Backend{}).CheckDocument(doc.String()), "excessive aliasing")
 }
+
+func TestMergeKeys(t *testing.T) {
+	t.Parallel()
+
+	b := &yaml3.Backend{}
+
+	for _, input := range []string{"? <<\r? ?", "<<: {}\n? [a, b]\n: value", "list: &k [a]\n? *k\n: x\n<<: {}"} {
+		var got map[string]any
+
+		require.ErrorContains(t, b.CheckDocument(input), "merge requires scalar")
+		require.ErrorContains(t, b.Decode(strings.NewReader(input), &got), "merge requires scalar")
+	}
+
+	require.NoError(t, b.CheckDocument("'<<': 1\n? [a, b]\n: value"))
+
+	var got map[string]any
+	require.NoError(t, b.Decode(strings.NewReader("<<: {key: value}"), &got))
+	require.Equal(t, "value", got["key"])
+}
