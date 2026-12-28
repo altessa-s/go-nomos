@@ -43,6 +43,7 @@ var (
 	errAliasCycle = errors.New("yaml: anchor value contains itself")
 	// errExcessiveAliasing reports more alias expansion than yaml.v3 allows.
 	errExcessiveAliasing = errors.New("yaml: document contains excessive aliasing")
+	errComplexMergeKey   = errors.New("yaml: merge requires scalar mapping keys")
 	// errDuplicateMappingKey reports a mapping with a repeated key. It does not name
 	// the key, which may be sensitive.
 	errDuplicateMappingKey = errors.New("yaml: mapping contains a duplicate key")
@@ -106,6 +107,29 @@ type mappingGuard struct {
 	inProgress map[*yaml.Node]bool
 }
 
+// yaml.v3 builds a map of interface keys when merging. Collection keys
+// become unhashable maps or slices, even for a typed decode destination.
+func unsafeMergeKeys(mapping *yaml.Node) bool {
+	var merge, collection bool
+
+	for i := 0; i+1 < len(mapping.Content); i += nodesPerEntry {
+		key := mapping.Content[i]
+		if key.Kind == yaml.ScalarNode && key.Value == "<<" && (key.Tag == "" || key.Tag == "!" || key.ShortTag() == "!!merge") {
+			merge = true
+		}
+
+		if key.Kind == yaml.AliasNode && key.Alias != nil {
+			key = key.Alias
+		}
+
+		if key.Kind == yaml.MappingNode || key.Kind == yaml.SequenceNode {
+			collection = true
+		}
+	}
+
+	return merge && collection
+}
+
 // cost returns the key pairs yaml.v3 compares to decode n, capped at
 // expansionCap, and fails on a mapping with a duplicate key. An alias cycle
 // adds nothing: decoding reports it.
@@ -128,6 +152,10 @@ func (g *mappingGuard) cost(n *yaml.Node) (int64, error) {
 	var total int64
 
 	if n.Kind == yaml.MappingNode {
+		if unsafeMergeKeys(n) {
+			return 0, errComplexMergeKey
+		}
+
 		pairs := int64(len(n.Content) / nodesPerEntry)
 		total = min(pairs*(pairs-1)/nodesPerEntry, expansionCap)
 		seen := make(map[mappingKey]struct{}, pairs)
